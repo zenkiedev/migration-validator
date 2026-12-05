@@ -4,14 +4,20 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import type { ZodType } from 'zod';
 import { readRows } from './reader.ts';
-import { formatTextReport } from './report.ts';
+import { formatJsonReport, formatTextReport } from './report.ts';
 import { validateRows } from './validator.ts';
 
-const USAGE = 'Usage: migration-validator <file.csv|file.json> --schema <schema-file>';
+const USAGE = 'Usage: migration-validator <file.csv|file.json> --schema <schema-file> [--format text|json]';
+
+const REPORT_FORMATTERS = { text: formatTextReport, json: formatJsonReport };
 
 const EXIT_ALL_VALID = 0;
 const EXIT_INVALID_ROWS = 1;
 const EXIT_USAGE_OR_RUNTIME_ERROR = 2;
+
+function isReportFormat(format: string): format is keyof typeof REPORT_FORMATTERS {
+  return Object.hasOwn(REPORT_FORMATTERS, format);
+}
 
 function isZodSchema(candidate: unknown): candidate is ZodType {
   return typeof (candidate as { safeParse?: unknown } | null)?.safeParse === 'function';
@@ -28,16 +34,24 @@ async function loadSchema(schemaPath: string): Promise<ZodType> {
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { schema: { type: 'string' } },
+    options: {
+      schema: { type: 'string' },
+      format: { type: 'string', default: 'text' },
+    },
   });
   const [inputPath] = positionals;
   if (inputPath === undefined || values.schema === undefined || positionals.length > 1) {
     throw new Error(USAGE);
   }
 
+  if (!isReportFormat(values.format)) {
+    throw new Error(`Unknown format "${values.format}". Use text or json`);
+  }
+  const formatReport = REPORT_FORMATTERS[values.format];
+
   const schema = await loadSchema(values.schema);
   const result = validateRows(await readRows(inputPath), schema);
-  process.stdout.write(formatTextReport(result));
+  process.stdout.write(formatReport(result));
   return result.invalid === 0 ? EXIT_ALL_VALID : EXIT_INVALID_ROWS;
 }
 

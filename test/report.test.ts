@@ -1,4 +1,4 @@
-import { formatTextReport } from '../src/report.ts';
+import { formatJsonReport, formatTextReport } from '../src/report.ts';
 
 describe('formatTextReport', () => {
   it('lists each error with line and field, followed by the summary', () => {
@@ -27,5 +27,22 @@ describe('formatTextReport', () => {
     expect(formatTextReport({ total: 2, valid: 2, invalid: 0, errors: [] })).toBe(
       'Rows: 2 total, 2 valid, 0 invalid\n',
     );
+  });
+});
+
+describe('formatJsonReport', () => {
+  it('serializes the summary and the errors as JSON', () => {
+    const report = formatJsonReport({
+      total: 2,
+      valid: 1,
+      invalid: 1,
+      errors: [{ line: 3, field: 'email', message: 'Invalid email address' }],
+    });
+
+    expect(JSON.parse(report)).toEqual({
+      summary: { total: 2, valid: 1, invalid: 1 },
+      errors: [{ line: 3, field: 'email', message: 'Invalid email address' }],
+    });
+    expect(report.endsWith('\n')).toBe(true);
   });
 });

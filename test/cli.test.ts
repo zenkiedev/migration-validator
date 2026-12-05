@@ -49,4 +49,27 @@ describe('migration-validator CLI', () => {
     expect(stderr).toContain('Error:');
     expect(exitCode).toBe(2);
   });
+
+  it('prints a JSON report with --format json', () => {
+    const { exitCode, stdout } = runCli(
+      'test/fixtures/people-with-errors.csv',
+      '--schema',
+      SCHEMA,
+      '--format',
+      'json',
+    );
+
+    const report = JSON.parse(stdout);
+    expect(report.summary).toEqual({ total: 3, valid: 1, invalid: 2 });
+    expect(report.errors).toHaveLength(3);
+    expect(report.errors[0]).toMatchObject({ line: 3, field: 'email' });
+    expect(exitCode).toBe(1);
+  });
+
+  it('exits with 2 for an unknown format', () => {
+    const { exitCode, stderr } = runCli('test/fixtures/people.csv', '--schema', SCHEMA, '--format', 'xml');
+
+    expect(stderr).toContain('Unknown format "xml". Use text or json');
+    expect(exitCode).toBe(2);
+  });
 });
