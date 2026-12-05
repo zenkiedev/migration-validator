@@ -1,0 +1,38 @@
+{
+  "name": "migration-validator",
+  "version": "0.1.0",
+  "description": "Read-only CLI that validates CSV or JSON rows against a Zod schema and reports errors per line.",
+  "license": "MIT",
+  "author": "Zenkie",
+  "type": "module",
+  "bin": {
+    "migration-validator": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.29.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "csv-parse": "7.0.3"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/jest": "30.0.0",
+    "@types/node": "24.19.4",
+    "jest": "30.5.2",
+    "ts-jest": "29.4.15",
+    "typescript": "6.0.3",
+    "zod": "4.6.7"
+  }
+}
