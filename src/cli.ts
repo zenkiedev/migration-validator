@@ -39,8 +39,10 @@ async function main(): Promise<number> {
       format: { type: 'string', default: 'text' },
     },
   });
-  const [inputPath] = positionals;
-  if (inputPath === undefined || values.schema === undefined || positionals.length > 1) {
+  const [inputPath, ...unexpectedPositionals] = positionals;
+  const schemaPath = values.schema;
+  const hasRequiredArguments = inputPath !== undefined && schemaPath !== undefined;
+  if (!hasRequiredArguments || unexpectedPositionals.length > 0) {
     throw new Error(USAGE);
   }
 
@@ -49,7 +51,7 @@ async function main(): Promise<number> {
   }
   const formatReport = REPORT_FORMATTERS[values.format];
 
-  const schema = await loadSchema(values.schema);
+  const schema = await loadSchema(schemaPath);
   const result = validateRows(await readRows(inputPath), schema);
   process.stdout.write(formatReport(result));
   return result.invalid === 0 ? EXIT_ALL_VALID : EXIT_INVALID_ROWS;
