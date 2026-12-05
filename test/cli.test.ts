@@ -73,3 +73,24 @@ describe('migration-validator CLI', () => {
     expect(exitCode).toBe(2);
   });
 });
+
+describe('bundled examples', () => {
+  it('accepts every customer in examples/customers.csv', () => {
+    const { exitCode } = runCli('examples/customers.csv', '--schema', 'examples/customer-schema.ts');
+
+    expect(exitCode).toBe(0);
+  });
+
+  it('flags the broken orders in examples/orders.json', () => {
+    const { exitCode, stdout } = runCli(
+      'examples/orders.json',
+      '--schema',
+      'examples/order-schema.ts',
+      '--format',
+      'json',
+    );
+
+    expect(JSON.parse(stdout).summary.invalid).toBeGreaterThan(0);
+    expect(exitCode).toBe(1);
+  });
+});

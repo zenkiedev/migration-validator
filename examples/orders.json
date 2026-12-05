@@ -1,0 +1,34 @@
+[
+  {
+    "orderId": "ORD-0001",
+    "customerId": 1,
+    "currency": "BRL",
+    "status": "paid",
+    "total": 149.9,
+    "items": [{ "sku": "MUG-BLUE", "quantity": 2 }]
+  },
+  {
+    "orderId": "ORD-0002",
+    "customerId": 2,
+    "currency": "EUR",
+    "status": "refunded",
+    "total": -20,
+    "items": [{ "sku": "LAMP-01", "quantity": 1 }]
+  },
+  {
+    "orderId": "0003",
+    "customerId": 3,
+    "currency": "USD",
+    "status": "pending",
+    "total": 35,
+    "items": []
+  },
+  {
+    "orderId": "ORD-0004",
+    "customerId": 4,
+    "currency": "GBP",
+    "status": "shipped",
+    "total": 12.5,
+    "items": [{ "sku": "", "quantity": 0 }]
+  }
+]
